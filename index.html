@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能食物营养分析</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI智能食物营养分析</h1>
+            <p>支持文本输入和图片上传</p>
+        </header>
+        
+        <main>
+            <!-- AI响应区域 -->
+            <div class="response-section" id="responseSection" style="display: none;">
+                <div class="response-header">
+                    <div class="ai-avatar">🤖</div>
+                    <div class="ai-info">
+                        <span class="ai-name">AI助手</span>
+                        <span class="ai-status" id="aiStatus">准备就绪</span>
+                    </div>
+                    <button class="clear-response-btn" id="clearResponseBtn" title="清除对话">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3,6 5,6 21,6"/>
+                            <path d="M19,6v14a2,2,0,0,1-2,2H7a2,2,0,0,1-2-2V6m3,0V4a2,2,0,0,1,2-2h4a2,2,0,0,1,2,2V6"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="response-content" id="responseContent"></div>
+            </div>
+
+            <div class="input-section">
+                <div class="input-container">
+                    <div class="textarea-wrapper">
+                        <textarea 
+                            id="textInput" 
+                            placeholder="上传一张包含食物的照片或输入它们名称..."
+                            rows="6"
+                        ></textarea>
+                        <button id="sendBtn" class="send-btn" disabled>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22,2 15,22 11,13 2,9"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="image-preview" id="imagePreview"></div>
+                </div>
+                
+                <div class="controls">
+                    <div class="file-input-wrapper">
+                        <input 
+                            type="file" 
+                            id="imageInput" 
+                            accept="image/*" 
+                            capture="environment"
+                            multiple
+                        >
+                        <label for="imageInput" class="file-input-label">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                                <circle cx="8.5" cy="8.5" r="1.5"/>
+                                <polyline points="21,15 16,10 5,21"/>
+                            </svg>
+                            图库/拍照
+                        </label>
+                    </div>
+                    
+                    <button id="cameraBtn" class="camera-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                            <circle cx="12" cy="13" r="4"/>
+                        </svg>
+                        拍照
+                    </button>
+                    
+                    <button id="clearBtn" class="clear-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3,6 5,6 21,6"/>
+                            <path d="M19,6v14a2,2,0,0,1-2,2H7a2,2,0,0,1-2-2V6m3,0V4a2,2,0,0,1,2-2h4a2,2,0,0,1,2,2V6"/>
+                        </svg>
+                        清空
+                    </button>
+                </div>
+                
+                <!-- 深度思考模式开关 -->
+                <div class="thinking-mode-section">
+                    <label class="thinking-toggle">
+                        <input type="checkbox" id="thinkingMode" class="thinking-checkbox">
+                        <span class="thinking-slider"></span>
+                        <span class="thinking-label">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 12l2 2 4-4"/>
+                                <path d="M21 12c.552 0 1-.448 1-1s-.448-1-1-1-1 .448-1 1 .448 1 1 1z"/>
+                                <path d="M3 12c.552 0 1-.448 1-1s-.448-1-1-1-1 .448-1 1 .448 1 1 1z"/>
+                                <path d="M12 21c.552 0 1-.448 1-1s-.448-1-1-1-1 .448-1 1 .448 1 1 1z"/>
+                                <path d="M12 3c.552 0 1-.448 1-1s-.448-1-1-1-1 .448-1 1 .448 1 1 1z"/>
+                            </svg>
+                            深度思考模式
+                        </span>
+                    </label>
+                    <div class="thinking-description">
+                        <small>开启后AI将进行更深入的分析思考，响应时间可能较长</small>
+                    </div>
+                </div>
+            </div>
+            
+
+        </main>
+    </div>
+
+    <!-- 相机模态框 -->
+    <div id="cameraModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>拍照</h3>
+                <button id="closeCameraBtn" class="close-btn">&times;</button>
+            </div>
+            <div class="camera-container">
+                <video id="cameraVideo" autoplay playsinline></video>
+                <canvas id="cameraCanvas" style="display: none;"></canvas>
+            </div>
+            <div class="camera-controls">
+                <button id="captureBtn" class="capture-btn">拍照</button>
+                <button id="switchCameraBtn" class="switch-camera-btn">切换摄像头</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="markdown-parser.js"></script>
+    <script src="qianfan-api.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
